@@ -1,0 +1,42 @@
+# Builds the ROM and runs the basic tests in the Snes9x core.
+name: Build and test
+
+on:
+  push:
+    branches: [main, master]
+    paths: ["game/**", "tests/**", ".github/workflows/test.yml"]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PVSNESLIB_ZIP: https://github.com/alekmaul/pvsneslib/releases/download/4.8.0/pvsneslib_480_64b_linux_release.zip
+      PVSNESLIB_SHA256: 2ff760177c05fb1cf9f7eb33f5d430ffbac5bccaa90996d70f322f08405cee49
+      CORE_ZIP: https://buildbot.libretro.com/nightly/linux/x86_64/latest/snes9x_libretro.so.zip
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get PVSnesLib and the Snes9x core
+        run: |
+          mkdir -p tools/pvsneslib-4.8.0
+          curl -fsSL --retry 3 -o tools/pvsneslib.zip "$PVSNESLIB_ZIP"
+          curl -fsSL --retry 3 -o tools/core.zip "$CORE_ZIP"
+          echo "$PVSNESLIB_SHA256  tools/pvsneslib.zip" | sha256sum -c
+          python3 -m zipfile -e tools/pvsneslib.zip tools/pvsneslib-4.8.0
+          python3 -m zipfile -e tools/core.zip tools
+          chmod -R u+x tools/pvsneslib-4.8.0/pvsneslib/devkitsnes
+      - name: Build
+        run: PVSNESLIB_HOME="$PWD/tools/pvsneslib-4.8.0/pvsneslib" make -C game
+      - name: Test
+        run: python3 tests/run.py --core tools/snes9x_libretro.so
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rom
+          path: game/WILD WHARF Fists At Dawn.sfc
+          if-no-files-found: error

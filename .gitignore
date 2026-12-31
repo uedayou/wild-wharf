@@ -1,0 +1,15 @@
+/tools/
+/tests/out/
+*.sfc
+*.sym
+*.symfull
+/game/hdr.asm
+/game/linkfile
+*.obj
+*.ps
+*.asp
+*.tmp
+/game/src/*.asm
+!/game/src/vidsend.asm
+/game/res/soundbank.*
+__pycache__/

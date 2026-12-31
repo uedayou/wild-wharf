@@ -1,0 +1,64 @@
+# Publishes web/ to GitHub Pages together with the ROM from the latest release,
+# so that the ROM does not have to be committed to the repository.
+# In the repository settings, set Pages > Source to "GitHub Actions" first.
+name: Publish the playable page
+
+on:
+  push:
+    branches: [main, master]
+    paths: ["web/**", ".github/workflows/pages.yml"]
+  release:
+    types: [released]
+  workflow_dispatch:
+
+concurrency:
+  group: pages-${{ github.event_name == 'release' }}
+  cancel-in-progress: false
+
+jobs:
+  # By default, Pages only accepts deployments from the default branch, and a release runs on its tag.
+  # Start this workflow again on the default branch instead.
+  restart:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+
+  publish:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the ROM from the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir rom
+          if ! gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.sfc' --dir rom; then
+            echo "::error::No .sfc file found in the latest release. Publish a release with the ROM attached, then run this again."
+            exit 1
+          fi
+          if [ "$(ls rom | wc -l)" != 1 ] || [ "$(stat -c %s rom/*.sfc)" != 8388608 ]; then
+            echo "::error::The release must contain exactly one .sfc file of 8388608 bytes."
+            exit 1
+          fi
+          mv rom/*.sfc web/game.sfc
+          rm -f web/pages.yml
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v5

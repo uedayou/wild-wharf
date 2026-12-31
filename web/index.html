@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WILD WHARF: FISTS AT DAWN</title>
+<meta name="description" content="A two-lane versus fighting game for the Super Nintendo. Play it in your browser.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="theme-color" content="#1f1d3d">
+<link rel="canonical" href="https://uedayou.github.io/wild-wharf/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WILD WHARF: FISTS AT DAWN">
+<meta property="og:title" content="WILD WHARF: FISTS AT DAWN">
+<meta property="og:description" content="A free, original two-lane versus fighting game, SNES-compatible and playable in your browser.">
+<meta property="og:url" content="https://uedayou.github.io/wild-wharf/">
+<meta property="og:image" content="https://uedayou.github.io/wild-wharf/assets/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The WILD WHARF: FISTS AT DAWN logo over a harbor at dusk, above a row of twelve fighters">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face { font-family: "Wild Wharf HUD"; src: url("assets/hud.woff") format("woff"); font-display: swap; }
+:root {
+  --night: #1f1d3d; --plum: #4b2358; --ember: #e4482c; --sun: #ffd257; --foam: #fff1d6; --sea: #1f3349; --board: #3a2a2c;
+  --hud: "Wild Wharf HUD", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  --text: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--night); }
+body { margin: 0; color: var(--foam); font: 1.0625rem/1.65 var(--text); }
+html[lang="en"] [data-l="ja"], html[lang="ja"] [data-l="en"] { display: none; }
+a { color: var(--sun); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2 { font-family: var(--hud); font-weight: 400; line-height: 1.25; }
+h2 { font-size: 1.5rem; color: var(--sun); text-shadow: 2px 2px 0 #0007; }
+img { image-rendering: pixelated; }
+.wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+
+/* 夕暮れの港。海の線から下は、次の節の色へ続く */
+.harbor { background: var(--sea) url("assets/harbor.png") center bottom / max(1536px, 100%) auto no-repeat; image-rendering: pixelated; position: relative; isolation: isolate; }
+.harbor::before { content: ""; position: absolute; inset: 0 0 auto; height: 100%; z-index: -1; background: linear-gradient(#1f1d3d 0 30%, transparent 62%); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 1.25rem; }
+.top h1 { font-size: clamp(1rem, 2.6vw, 1.5rem); text-shadow: 2px 2px 0 #000; }
+.lang { font: inherit; color: var(--foam); background: var(--night); border: 2px solid var(--foam); padding: .2rem .8rem; cursor: pointer; white-space: nowrap; }
+.lang:hover { background: var(--foam); color: var(--night); }
+
+.stage { width: min(840px, 100%, (100svh - 11.5rem) * 4 / 3); min-width: min(100%, 420px); margin-inline: auto; }
+.screen { position: relative; aspect-ratio: 4 / 3; background: #000; box-shadow: 0 0 0 4px #000, 0 0 0 8px var(--foam), 0 0 0 12px #000; }
+.screen video, .screen .mount { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; image-rendering: pixelated; }
+.start { display: flex; align-items: center; justify-content: center; gap: 1.5rem; padding: 1.75rem 0 1.5rem; max-width: 840px; }
+.play { flex: none; font: 400 1.75rem/1 var(--hud); padding: .7em 1.1em .6em; color: #2a0d05; background: var(--sun); border: 0; box-shadow: 0 0 0 4px #000, inset 0 -6px 0 #f08a24; cursor: pointer; }
+.play:hover { background: #ffe597; }
+.play:active { box-shadow: 0 0 0 4px #000, inset 0 4px 0 #f08a24; }
+.fault { position: absolute; inset: 0; display: grid; place-content: center; gap: .75rem; padding: 2rem; text-align: center; background: var(--night); }
+.note { background: #14142ccc; padding: .5rem .9rem; line-height: 1.5; }
+
+section { padding-block: 3.5rem; }
+.controls { background: var(--sea); }
+.controls .wrap { display: grid; grid-template-columns: auto 1fr; gap: 2rem 4rem; align-items: start; }
+.controls h2 { grid-column: 1 / -1; }
+.keys { display: flex; gap: 2.25rem; align-items: flex-end; flex-wrap: wrap; }
+.pad, .hits { display: grid; gap: .5rem; }
+.pad { grid-template-areas: ". up ." "left down right"; grid-template-columns: repeat(3, 3.25rem); }
+.hits { grid-template-columns: repeat(3, 5.75rem); }
+kbd { display: grid; place-content: center; justify-items: center; min-height: 3.25rem; padding: .3rem .4rem; font: 400 1.15rem/1.1 var(--hud); color: var(--night); background: var(--foam); box-shadow: inset 0 -5px 0 #c9ae86; }
+kbd small { font: 600 .8125rem/1.2 var(--text); margin-top: .15rem; }
+.hits .p { background: #ffb39c; box-shadow: inset 0 -5px 0 #d0664a; }
+.hits .k { background: #a9d4f2; box-shadow: inset 0 -5px 0 #5a8fb8; }
+.rules { list-style: none; padding: 0; display: grid; gap: .7rem; max-width: 60ch; }
+.rules b { color: var(--sun); font-weight: 600; }
+
+.fighters { background: var(--plum); }
+.cast { list-style: none; padding: 0; margin-top: 1.75rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 1.75rem 1.25rem; }
+.cast img { display: block; width: 100%; height: auto; aspect-ratio: 1; background: var(--night); }
+.cast h3 { font: 400 1.125rem/1.2 var(--hud); margin-top: .7rem; }
+.cast p { font-size: .9375rem; line-height: 1.45; color: #f0cfe0; }
+
+.about { background: var(--board); }
+.about .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 4rem; }
+.about p, .about ul { margin-top: .9rem; max-width: 62ch; }
+.about ul { padding-left: 1.2rem; }
+@media (max-width: 860px) {
+  .controls .wrap, .about .wrap { grid-template-columns: 1fr; }
+  .start { gap: 1.1rem; } .play { font-size: 1.25rem; } .note { font-size: .9375rem; }
+  section { padding-block: 2.5rem; }
+}
+/* スマホ: 縦は画面の下に、横は画面の左右に、操作ボタンの場所を空ける */
+.tpad { display: none; }
+@media (pointer: coarse) {
+  .stage:has(.on) { width: 100%; }
+  .ejs_virtualGamepad_parent { display: none !important; }        /* エミュレーター標準のボタンの代わりに、下の .tpad を出す */
+  .screen.on { aspect-ratio: auto; height: min(168vw, 100svh - 16px); }
+  .tpad { --b: min(19vw, 5.4rem); display: block; position: absolute; inset: 0; pointer-events: none; font: 400 1rem/1 var(--hud); color: var(--night); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .tpad > * { position: absolute; pointer-events: auto; touch-action: none; }
+  .stick { left: max(3vw, env(safe-area-inset-left)); bottom: 16vw; width: 42vw; max-width: 13rem; aspect-ratio: 1; border-radius: 50%; background: #fff1d61f; box-shadow: inset 0 0 0 2px #fff1d655; }
+  .stick::before, .stick::after { content: ""; position: absolute; inset: 36% 9%; background: #fff1d6cc; }
+  .stick::after { inset: 9% 36%; }
+  .stick i { position: absolute; z-index: 1; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; border-radius: 50%; background: var(--ember); box-shadow: 0 0 0 3px var(--night); transform: translate(calc(-50% + var(--x, 0) * 85%), calc(-50% + var(--y, 0) * 85%)); }
+  .atk { right: max(3vw, env(safe-area-inset-right)); bottom: 16vw; display: grid; grid-template-columns: repeat(2, var(--b)); gap: .6rem; }
+  .tpad b { display: grid; place-content: center; justify-items: center; gap: .3rem; font-weight: 400; background: var(--foam); box-shadow: inset 0 -5px 0 #0003, 0 0 0 2px #000; }
+  .tpad b small { font: 600 .75rem/1.1 var(--text); white-space: nowrap; }
+  .atk b { height: var(--b); border-radius: 50%; font-size: 1.35rem; } .atk b small { font-size: min(.75rem, var(--b) * .155); }
+  .atk .p { background: #ffb39c; } .atk .k { background: #a9d4f2; }
+  .tpad b.on { background: var(--sun); transform: translateY(2px); box-shadow: 0 0 0 2px #000; }
+  .side { height: 2.9rem; padding: 0 .8rem; border-radius: .6rem; bottom: calc(16vw + 42vw + .8rem); }
+  .side.l { left: 3vw; } .side.r { right: 3vw; }
+  .sys { height: 2.2rem; padding: 0 .9rem; border-radius: 1.1rem; bottom: 2.5vw; font-size: .8rem; }
+  .sys.sel { right: calc(50% + .5rem); } .sys.sta { left: calc(50% + .5rem); }
+  @media (orientation: landscape) {                              /* 下の50pxは、エミュレーターのメニューが出る場所 */
+    .screen.on { height: calc(100svh - 24px); }
+    .tpad { --b: min(9.6vw, 21vh, 5.4rem); --l: max(1vw, env(safe-area-inset-left)); --r: max(1vw, env(safe-area-inset-right)); }
+    .stick { width: min(19.5vw, 45vh); bottom: 96px; left: var(--l); }
+    .atk { bottom: 96px; right: var(--r); gap: .4rem; }
+    .side { bottom: auto; top: 34px; height: 2.7rem; } .side.l { left: var(--l); } .side.r { right: var(--r); }
+    .sys { bottom: 52px; } .sys.sel { right: auto; left: var(--l); } .sys.sta { left: auto; right: var(--r); }
+  }
+}
+.about h2.next { margin-top: 2.5rem; }
+</style>
+</head>
+<body>
+
+<header class="harbor">
+  <div class="wrap top">
+    <h1>WILD WHARF: FISTS AT DAWN</h1>
+    <button class="lang" type="button"><span data-l="en" lang="ja">日本語</span><span data-l="ja" lang="en">English</span></button>
+  </div>
+  <div class="stage">
+    <div class="screen" id="screen">
+      <video src="assets/play.mp4" poster="assets/title.png" muted loop playsinline aria-label="Gameplay / ゲームの様子"></video>
+    </div>
+  </div>
+  <div class="wrap start">
+  <button class="play" type="button" id="play">PLAY</button>
+  <p class="note">
+    <span data-l="en">Plays right here with sound. PLAY downloads about 10 MB. On a phone, touch buttons appear on the screen.<br><a href="https://youtu.be/gmNh-P71rY0">Watch the gameplay video</a> (YouTube, 5 minutes)</span>
+    <span data-l="ja">このページでそのまま遊べます（音が出ます）。PLAY を押すと約10MBを読み込みます。スマートフォンでは、画面に操作ボタンが出ます。<br><a href="https://youtu.be/gmNh-P71rY0">プレイ動画を見る</a>（YouTube、約5分）</span>
+  </p>
+  </div>
+</header>
+
+<main>
+<section class="controls">
+  <div class="wrap">
+    <h2><span data-l="en">Controls</span><span data-l="ja">操作</span></h2>
+    <div class="keys">
+      <div class="pad">
+        <kbd style="grid-area:up" aria-label="Up">↑</kbd><kbd style="grid-area:left" aria-label="Left">←</kbd><kbd style="grid-area:down" aria-label="Down">↓</kbd><kbd style="grid-area:right" aria-label="Right">→</kbd>
+      </div>
+      <div class="hits">
+        <kbd class="k">A<small data-l="en">light kick</small><small data-l="ja">弱キック</small></kbd>
+        <kbd class="k">S<small data-l="en">heavy kick</small><small data-l="ja">強キック</small></kbd>
+        <kbd>D<small data-l="en">switch lane</small><small data-l="ja">ライン移動</small></kbd>
+        <kbd class="p">Z<small data-l="en">light punch</small><small data-l="ja">弱パンチ</small></kbd>
+        <kbd class="p">X<small data-l="en">heavy punch</small><small data-l="ja">強パンチ</small></kbd>
+        <kbd>C<small data-l="en">lane blast</small><small data-l="ja">ライン飛ばし</small></kbd>
+        <kbd style="grid-column:1/-1">ENTER<small data-l="en">start, confirm, pause</small><small data-l="ja">開始、決定、一時停止</small></kbd>
+      </div>
+    </div>
+    <ul class="rules" data-l="en">
+      <li><b>Guard</b> by holding away from the opponent. Hold down as well to guard low.</li>
+      <li><b>Throw</b> by pressing left or right with heavy punch when you are close.</li>
+      <li><b>Lanes:</b> the fight has a front lane and a back lane. When the two of you are in different lanes, any attack button leaps across.</li>
+      <li><b>Special moves</b> for every fighter are listed under MOVES on the title screen.</li>
+      <li><b>Super moves</b> open up when your health bar is flashing.</li>
+      <li><b>Gamepad:</b> the four face buttons follow the Super Nintendo layout. The shoulder buttons are the lane moves.</li>
+    </ul>
+    <ul class="rules" data-l="ja">
+      <li><b>ガード:</b> 相手と反対の方向を押し続けます。下も一緒に押すと、しゃがみガードになります。</li>
+      <li><b>投げ:</b> 相手の近くで、左か右を押しながら強パンチを押します。</li>
+      <li><b>ライン:</b> 手前と奥の2つのラインで戦います。相手と違うラインにいるときに攻撃ボタンを押すと、飛び移りながら攻撃します。</li>
+      <li><b>必殺技:</b> 全員分のコマンドが、題名画面の MOVES にあります。</li>
+      <li><b>超必殺技:</b> 体力バーが点滅している間だけ使えます。</li>
+      <li><b>ゲームパッド:</b> 右側の4つのボタンは、スーパーファミコンと同じ配置です。L と R でラインを使います。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="fighters">
+  <div class="wrap">
+    <h2><span data-l="en">Fighters</span><span data-l="ja">登場人物</span></h2>
+    <ul class="cast" id="cast"></ul>
+  </div>
+</section>
+
+<section class="about">
+  <div class="wrap">
+    <div>
+      <h2><span data-l="en">Play it elsewhere</span><span data-l="ja">ほかの環境で遊ぶ</span></h2>
+      <div data-l="en">
+        <p><a href="https://github.com/uedayou/wild-wharf/releases/tag/v1.0.0">Download the ROM</a> (8 MB) from the release page and open it in Snes9x. That is the only emulator the game is tested on, and it has not been tried on real hardware.</p>
+      </div>
+      <div data-l="ja">
+        <p>リリースページから <a href="https://github.com/uedayou/wild-wharf/releases/tag/v1.0.0">ROM をダウンロード</a>（8MB）して、Snes9x で開いてください。動作を確認しているのは Snes9x だけで、実機では試していません。</p>
+      </div>
+      <h2 class="next"><span data-l="en">Source code</span><span data-l="ja">ソースコード</span></h2>
+      <div data-l="en">
+        <p>The code and build steps are on GitHub, under the MIT License.<br><a href="https://github.com/uedayou/wild-wharf">github.com/uedayou/wild-wharf</a></p>
+      </div>
+      <div data-l="ja">
+        <p>コードとビルドの方法を GitHub で公開しています。ライセンスは MIT です。<br><a href="https://github.com/uedayou/wild-wharf">github.com/uedayou/wild-wharf</a></p>
+      </div>
+    </div>
+    <div>
+      <h2><span data-l="en">Credits</span><span data-l="ja">クレジット</span></h2>
+      <div data-l="en">
+        <p>The code, music, text, art, and voices were made with the assistance of generative AI. The game is built with <a href="https://github.com/alekmaul/pvsneslib">PVSnesLib</a>.</p>
+        <p>The player on this page is <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> (GPL-3.0), loaded from its own server, running the <a href="https://github.com/snes9xgit/snes9x">Snes9x</a> core (free for non-commercial use).</p>
+        <p>Super Nintendo Entertainment System is a trademark of Nintendo. This project is not affiliated with or endorsed by Nintendo.</p>
+      </div>
+      <div data-l="ja">
+        <p>コード、曲、文章、絵、声は、生成AIの支援で作りました。ゲームの開発には <a href="https://github.com/alekmaul/pvsneslib">PVSnesLib</a> を使っています。</p>
+        <p>このページでは、<a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a>（GPL-3.0）を配布元のサーバーから読み込み、<a href="https://github.com/snes9xgit/snes9x">Snes9x</a>（非商用は無料）でゲームを動かしています。</p>
+        <p>スーパーファミコンは任天堂の商標です。このゲームは、任天堂とは関係ありません。</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const ROM = "game.sfc";                                        // ページと同じ場所に置く
+const EJS = "https://cdn.emulatorjs.org/4.2.3/data/";          // 版を固定する
+const CAST = [
+  ["KAI", "Wind of the docks", "波止場の風"], ["DOGAN", "Breaker of stone", "石を砕く男"], ["MISAKI", "Spark of the harbor", "港の火花"],
+  ["AKEBI", "Flame in the dusk", "夕闇の炎"], ["SOMA", "Moon on still water", "静かな水面の月"], ["RAIGA", "Thunder of the ring", "リングの雷"],
+  ["HANUL", "Kick of the high peak", "高嶺の蹴り"], ["JIG", "Beat of the night street", "夜の街のビート"], ["GENSAI", "Master of the tea house", "茶屋の主"],
+  ["KAJI", "Keeper of the last ferry", "最後の渡し守"], ["BALDUR", "Lord of the frozen castle", "凍てつく城の主"], ["MIKADO", "Master of the harbor", "港の支配者"]];
+const $ = s => document.querySelector(s), html = document.documentElement;
+
+$("#cast").innerHTML = CAST.map(([n, en, ja]) => `<li><img src="assets/${n.toLowerCase()}.png" alt="" width="128" height="128"><h3>${n}</h3><p data-l="en">${en}</p><p data-l="ja">${ja}</p></li>`).join("");
+
+html.lang = localStorage.getItem("lang") === "ja" ? "ja" : "en";   // 最初は英語。切り替えたら覚えておく
+$(".lang").onclick = () => { html.lang = html.lang === "ja" ? "en" : "ja"; localStorage.setItem("lang", html.lang); };
+
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches, video = $("video");
+if (still) video.controls = true; else video.play().catch(() => {});
+
+const fault = (en, ja) => { $("#screen").insertAdjacentHTML("beforeend", `<div class="fault" role="alert"><p data-l="en">${en}</p><p data-l="ja">${ja}</p></div>`); };
+
+// 画面の上の操作ボタン（見えるのはタッチの端末だけ）。指を離さずに、隣の方向やボタンへ滑らせてもよい
+function touchPad(emu) {
+  const say = (en, ja) => `<small data-l="en">${en}</small><small data-l="ja">${ja}</small>`, pad = document.createElement("div");
+  pad.className = "tpad"; pad.setAttribute("aria-hidden", "true");
+  pad.innerHTML = `<div class="stick"><i></i></div>
+    <div class="atk"><b class="k" data-b="1">Y${say("light kick", "弱キック")}</b><b class="k" data-b="9">X${say("heavy kick", "強キック")}</b><b class="p" data-b="0">B${say("light punch", "弱パンチ")}</b><b class="p" data-b="8">A${say("heavy punch", "強パンチ")}</b></div>
+    <b class="side l" data-b="10">L${say("switch lane", "ライン移動")}</b><b class="side r" data-b="11">R${say("lane blast", "ライン飛ばし")}</b><b class="sys sel" data-b="2">SELECT</b><b class="sys sta" data-b="3">START</b>`;
+  emu.elements.parent.append(pad);
+  const stick = pad.querySelector(".stick"), knob = stick.firstElementChild; let held = new Set();
+  const read = e => {
+    e.preventDefault(); const now = new Set(); let x = 0, y = 0;
+    for (const t of e.touches) {
+      if (!pad.contains(t.target)) continue;
+      if (stick.contains(t.target)) {                          // 8方向を同じ広さに分ける
+        const r = stick.getBoundingClientRect(), dx = t.clientX - r.left - r.width / 2, dy = t.clientY - r.top - r.height / 2;
+        if (Math.hypot(dx, dy) < r.width * .11) continue;
+        const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4; x = Math.round(Math.cos(a)); y = Math.round(Math.sin(a));
+        if (x) now.add(x < 0 ? 6 : 7); if (y) now.add(y < 0 ? 4 : 5);
+      } else { const b = document.elementFromPoint(t.clientX, t.clientY)?.closest(".tpad [data-b]"); if (b) now.add(+b.dataset.b); }
+    }
+    for (const n of held) if (!now.has(n)) emu.gameManager.simulateInput(0, n, 0);
+    for (const n of now) if (!held.has(n)) emu.gameManager.simulateInput(0, n, 1);
+    held = now; knob.style.setProperty("--x", x && y ? x * .75 : x); knob.style.setProperty("--y", x && y ? y * .75 : y);
+    pad.querySelectorAll("[data-b]").forEach(b => b.classList.toggle("on", now.has(+b.dataset.b)));
+  };
+  for (const n of ["touchstart", "touchmove", "touchend", "touchcancel"]) pad.addEventListener(n, read, { passive: false });
+}
+
+$("#play").onclick = async () => {
+  $("#play").remove(); video.remove();
+  const ok = await fetch(ROM, { method: "HEAD" }).then(r => r.ok, () => false);
+  if (!ok) return fault("The game file could not be loaded. Reload the page to try again.", "ゲームのファイルを読み込めませんでした。ページを再読み込みしてください。");
+  $("#screen").classList.add("on"); if (matchMedia("(pointer: coarse)").matches) $("#screen").scrollIntoView({ block: "center" }); $("#screen").insertAdjacentHTML("beforeend", '<div class="mount"><div id="game"></div></div>');
+  const key = (value, value2) => ({ value, value2 });
+  Object.assign(window, {
+    EJS_player: "#game", EJS_core: "snes9x", EJS_gameUrl: ROM, EJS_gameName: "WILD WHARF Fists At Dawn", EJS_gameID: 1, EJS_pathtodata: EJS, EJS_startOnLoaded: true,
+    EJS_language: html.lang === "ja" ? "ja-JA" : "en-US", EJS_color: "#e4482c", EJS_backgroundColor: "#000", EJS_volume: 0.6,
+    EJS_disableDatabases: true,                                // 大きさが同じROMは更新に気づかず、古い版が残るので使わない
+    EJS_Buttons: { cheat: false, cacheManager: false, netplay: false, screenRecord: false, saveSavFiles: false, loadSavFiles: false, exitEmulation: false },
+    // 番号は B、Y、SELECT、START、上、下、左、右、A、X、L、R の順
+    EJS_defaultControls: { 0: { 0: key("z", "BUTTON_1"), 1: key("a", "BUTTON_3"), 2: key("v", "SELECT"), 3: key("enter", "START"), 4: key("up arrow", "DPAD_UP"), 5: key("down arrow", "DPAD_DOWN"),
+      6: key("left arrow", "DPAD_LEFT"), 7: key("right arrow", "DPAD_RIGHT"), 8: key("x", "BUTTON_2"), 9: key("s", "BUTTON_4"), 10: key("d", "LEFT_TOP_SHOULDER"), 11: key("c", "RIGHT_TOP_SHOULDER") }, 1: {}, 2: {}, 3: {} },
+    EJS_onGameStart: () => {                                   // 記録と設定を、ときどきブラウザに保存する
+      touchPad(window.EJS_emulator);
+      const save = () => window.EJS_emulator.gameManager.saveSaveFiles();
+      setInterval(save, 20000); document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+    },
+  });
+  const s = document.createElement("script"); s.src = EJS + "loader.js";
+  s.onerror = () => fault("The emulator could not be loaded. Check your connection, then reload the page.", "エミュレーターを読み込めませんでした。接続を確認して、ページを再読み込みしてください。");
+  document.head.append(s);
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.png binary
+*.bin binary
+*.mp4 binary
+*.woff binary
+*.it binary
+*.til binary
+*.pal binary
+*.map binary
+*.blk binary

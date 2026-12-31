@@ -1,0 +1,31 @@
+# Push a tag such as v1.0.0 to build and test the ROM and prepare a draft release with it.
+# Check the draft on the Releases page and publish it there. Publishing also updates the playable page.
+name: Prepare a release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test.yml
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: rom
+          path: rom
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes \
+            "rom/WILD WHARF Fists At Dawn.sfc" LICENSE THIRD_PARTY.md
