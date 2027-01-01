@@ -38,7 +38,7 @@ for old, new in (("8f01cb3ffa186f", "faf5cb3ffa186f"),                 # 合図�
     if rear.count(old) != 1: sys.exit("音源のプログラムの、直す場所が見つからない")
     at = rear.index(old); rear[at:at + len(old)] = new
 rear[0x7FC0:0x7FD5] = rear[0x7FC0:0x7FD5].replace(b"\0", b" ")           # ゲームの題名（Makefile の ROMTITLE）。21文字に足りない分は空白で埋める
-rear[0x7FD5] = 0x32                                                    # ExLoROM
+rear[0x7FD5] = 0x20                                                    # LoROM。ExLoROM に決まった値はなく、後半にあるヘッダーで見分けられる。0x32 だと圧縮チップ付きと判定され、bsnes で起動しない
 rear[0x7FDC:0x7FE0] = b"\xff\xff\0\0"
 front[0x7FB0:0x8000] = rear[0x7FB0:0x8000]
 s = (sum(front) + sum(rear)) & 0xFFFF; c = s ^ 0xFFFF

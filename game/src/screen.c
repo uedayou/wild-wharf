@@ -56,6 +56,7 @@ void scrShuffle(void) // 自分を決めた後に、相手の順番を決める�
     }
     for (c = HIDDEN + 1; c < CHARS; c++) if (c != fgtChar[0]) { scrOrder[n] = c; n++; }
     scrFoes = n; scrClean = 1;
+    recReset();
 }
 
 #define scrFoe(n) scrOrder[n] // n 人目の相手
@@ -205,6 +206,7 @@ void scrGo(u8 s) // 場面を替える。絵と文字は画面を消している
     sndMute = s == S_DEMO || s == S_PLAY; vidDim = 15;
     WaitForVBlank();
     vidTitleOff();
+    recStop();
     vidBox = 0;
     if (vidBoxHave) vidSync(); // 箱のタイルを、小物の絵に戻す。題名のロゴを送る前に済ませる
     scrClear();
@@ -292,6 +294,7 @@ void scrGo(u8 s) // 場面を替える。絵と文字は画面を消している
         mchInit();
         mchState = M_FIGHT;
         scrBig(2, "THE END");
+        recStart();
         break;
     case S_PLAY: // プレイデモ。曲は題名のまま
         scrPlays++; scrFade = 0;
@@ -425,7 +428,7 @@ void scrCont(u16 down) // コンティニュー。約1秒に1つ減る。Y B X A
 {
     if (scrCount == 10 && scrT == 30) { scrT += sndLoad(0); if (sndKeys & KEY_START) scoEnd(S_TITLE); return; } // 題名へ戻る前に読んでおく
     if (scrCount == 10) { if (scrT == 180 || ((down & KEY_START) && scrT > 20)) scoEnd(S_TITLE); return; }
-    if ((down & KEY_START) && scrT > 4) { scoReset(); sndPlay(SFX_DECIDE); scrGo(S_VS); return; } // 得点は0から
+    if ((down & KEY_START) && scrT > 4) { scoFlush(); if (scoCont < 99) scoCont++; sndPlay(SFX_DECIDE); scrGo(S_VS); return; } // 得点は続きから。下の2けたが回数
     if (scrT < 61 && ((down & (KEY_Y | KEY_B | KEY_X | KEY_A)) == 0 || scrT < 8)) return;
     scrT = 0;
     if (scrCount) { scrCount--; hudGlyph(23, 11, '0' + scrCount, 0x2C00); sndPlay(SFX_CURSOR); return; }
@@ -459,8 +462,10 @@ void scrDemo(u16 down) // エンディングの曲の間、CPU同士が戦い続
     if ((down & KEY_START) && scrT > 30) { spcStop(); scrGo(S_THANKS); return; }
     if (t >= SONG_OVER) { vidDim = 0; scrGo(S_THANKS); return; }
     if (t > SONG_LAST) { t = (t - SONG_LAST) / 11; vidDim = t > 15 ? 0 : 15 - t; }
+    recUpdate(snes_vblank_count - scrSong, SONG_LAST);
     cpuBoth();
     fgtUpdate();
+    fgtSparkBlock = 0; // 成績の顔が絵の場所を借りているので、当たった火花で代える
     for (i = 0; i < 2; i++) { // 倒れても、すぐ起き上がって続ける。体力は出していない
         fgtDead[i] = 0;
         fgtHp[i] = scrT & 512 ? LOW_HP : MAXHP; // 超必殺技が使える時間と、使えない時間
@@ -538,7 +543,7 @@ void scrUpdate(u16 down) // 題名とキャラクター選択
         }
         if ((down & KEY_START) && scrCur == 2) { sndPlay(SFX_DECIDE); scrGo(S_OPTION); return; }
         if ((down & KEY_START) && scrCur == 3) { sndPlay(SFX_DECIDE); scrGo(S_MOVES); return; }
-        if (down & KEY_START) { scrFree = scrCur; scrStage = 0; scoReset(); cpuSeed = vidFrames; sndPlay(SFX_DECIDE); scrGo(S_SELECT); } // 押した時機を乱数の種にする
+        if (down & KEY_START) { scrFree = scrCur; scrStage = 0; scoReset(); scoCont = 0; cpuSeed = vidFrames; sndPlay(SFX_DECIDE); scrGo(S_SELECT); } // 押した時機を乱数の種にする
         return;
     }
     if (padsCurrent(0) & KEY_SELECT) { // 隠しコマンド: SELECT を押したまま ← → ← → ↑ ↑

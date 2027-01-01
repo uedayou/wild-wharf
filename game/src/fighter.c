@@ -75,8 +75,10 @@ u8 fgtDownEnd[2];
 u8 fgtStun[2];          // のけぞり、ガードの長さ
 u8 fgtPushT[2];         // 押し戻される残り
 s16 fgtPush[2];         // 押し戻される速さ（向き付き）
-u16 fgtOld[2], fgtBuf[2];
+u16 fgtOld[2], fgtBuf[2], fgtEarly[2]; // fgtEarly = 1フレーム前に押したボタン
 u8 fgtBufT[2];
+u8 fgtOver; // 渡り鳥で真上にいる。この間は、1歩動いて左右が入れ替わっても、向きを変えない（コマンドの途中で前と後ろが裏返らないように）
+#define OVER (16 << 4)
 
 const u8 fgtStandPose[4] = {P_STAND0, P_STAND1, P_STAND2, P_STAND1};
 const u8 fgtRollPose[4] = {P_ROLL0, P_ROLL1, P_ROLL2, P_ROLL3};
@@ -103,10 +105,10 @@ void fgtInit(void) // ラウンドの始め
         fgtLine[i] = 0; fgtDepth[i] = 0; fgtHitOn[i] = 0; fgtHitOff[i] = 0; fgtEnd[i] = 0; fgtDownEnd[i] = DOWN_END;
         fgtCmd[i] = ATK_NONE; fgtHits[i] = 0; fgtSky[i] = 0; fgtNext[i] = 0; fgtNoThrow[i] = 0; fgtGuardT[i] = 0;
         prjH[i] = 0; fgtChg[i] = 0; prjOn[i] = 0; prjLine[i] = 0; prjLeft[i] = 0; prjAtk[i] = 0; prjX[i] = 0; prjT[i] = 0; fgtEase[i] = 0; fgtWinT[i] = 0;
-        cmdForget(i); cmdKick[i] = 0; cmdLift[i] = 0; fgtKick[i] = 0;
+        cmdForget(i); cmdKick[i] = 0; cmdLift[i] = 0; fgtKick[i] = 0; fgtEarly[i] = 0;
     }
     fgtX[0] = 200 << 4; fgtX[1] = 312 << 4;
-    fgtLeft[0] = 0; fgtLeft[1] = 1;
+    fgtLeft[0] = 0; fgtLeft[1] = 1; fgtOver = 0;
     fgtMid[0] = 0; fgtMid[1] = 0;
     fgtStop = 0; fgtFront = 0; fgtSparkT = 0; fgtSparkBlock = 0; fgtSparkX = 0; fgtSparkY = 0;
 }
@@ -752,7 +754,7 @@ void fgtSpecial2(u8 i) // 新しい6人の必殺技。1つの関数にすると�
             if (n < a) fgtH[i] = n >> 1;
             else if (n - a < 35) { fgtH[i] = chrArcRiseL[n - a]; if (k == N_OH) fgtH[i] += fgtH[i] >> 2; if (fgtH[i] < 5) fgtH[i] = n < a + 9 ? 5 : fgtH[i]; }
             if (fgtH[i] > 0 || n < a) {
-                v = k == N_OL ? 12 : 18;
+                v = k == N_OL ? 12 : 18; if (n >= a) v = k == N_OL ? 24 : 32; // 跳んでからは、斜め上へ進む
                 fgtPose[i] = n < 1 ? P_FLY1 : n < 4 ? P_FLY2 : n < 8 ? P_FLY3 : n < 18 ? P_FLY4 : n < a + 14 ? P_FLY5 : n < a + 21 ? P_FLY6 : P_FLY7; // のけぞる、反って跳ぶ、逆さで足が半円を描く、うつぶせ、着地へ
             } else fgtPose[i] = t + 5 < fgtEnd[i] ? P_CROUCH : P_SQUAT;
         }
@@ -1295,7 +1297,7 @@ u8 fgtLink(u8 i) // 地上の通常技が当たるか防がれた直後に、必
 void fgtTurn(u8 i) // 相手の方を向く
 {
     u8 o = i ^ 1;
-    if (fgtX[i] != fgtX[o]) fgtLeft[i] = fgtX[i] > fgtX[o];
+    if (fgtX[i] != fgtX[o] && fgtOver == 0) fgtLeft[i] = fgtX[i] > fgtX[o];
 }
 
 u8 fgtNear(u8 i) // 立ち技が近距離用になる間合いか
@@ -1319,6 +1321,7 @@ void fgtFree(u8 i) // 自由に動けるとき
     fgtWinT[i] = 0;
     if (fgtTrySpecial(i)) return; // 必殺技が一番優先
     apart = fgtApart();
+    if (fgtAct[o] == A_LANE && (b & KEY_UP) && fgtLine[i] != fgtLine[o] && cmdRising(i)) b &= ~KEY_UP; // ↑ で終わるコマンドのボタンを待つ間は、転がりも跳びもしない
     k = fgtTakeButton(i);
     if (apart) { // 相手が反対のラインにいる
         // ライン攻撃が来る間は、奥で ↓ を入れても転がらない（コマンドを入れられるように）
@@ -1438,6 +1441,7 @@ void fgtMove(u8 i)
         if (fgtAt[i] <= 3 && fgtBufT[i] && (k < N_BLAST || IS_NEAR(k))) { // 同時押しが1、2フレームずれても受け付ける
             if ((fgtIn[i] & LIGHTS) == LIGHTS && (fgtBuf[i] & LIGHTS) && !atkHeavy[k]) { fgtBufT[i] = 0; fgtBeginCross(i, A_SWAY); break; }
             if (IS_HOLD(fgtCmd[i]) && fgtTrySpecial(i)) break;
+            if (fgtAt[i] <= 2 && fgtCmd[i] != ATK_NONE && IS_CHARGE(fgtCmd[i]) && fgtTrySpecial(i)) break; // ボタンが方向より1フレーム早かった溜め技に替える
             if ((fgtIn[i] & HEAVIES) == HEAVIES && (fgtBuf[i] & HEAVIES) && atkHeavy[k] && k != N_BLAST) {
                 fgtBufT[i] = 0; fgtLow[i] = 0; k = N_BLAST;
                 fgtBegin(i, k);
@@ -1890,7 +1894,7 @@ u8 fgtTouch(u8 i) // i の技が、今のフレームで相手に当たるか
     if (fgtLeft[i]) d = -d;
     d >>= 4;
     half = fgtHalf(o);
-    if (fgtAct[o] == A_LANE) { // 高さは見ない
+    if (fgtAct[o] == A_LANE || (fgtSky[i] && fgtH[o] == 0)) { // 高さは見ない。蒼天百蹴の締めは、しゃがんだ小さい人にも最後まで当てる
         while (n) { n--; if (d + half >= boxFrom[n] && d - half <= boxTo[n]) return 1; }
         return 0;
     }
@@ -2108,7 +2112,8 @@ void fgtTake(u8 o, u8 k, u8 prj) // o が相手の技 k を受ける。prj = 飛
     // のけぞりの最後に当たる所（次のフレームは無敵）なら、威力は下がらない。1つの技が続けて当たる間も下げない
     if (fgtAct[o] != A_HURT || fgtT[o] + 1 >= fgtStun[o]) fgtScale[o] = 0;
     else if (fgtScale[o] < 2 && (prj || !IS_MULTI(k) || fgtHits[i] + 1 == atkHits[k]) && fgtSky[i] == 0 && (prj || fgtLate[i] == 0)) fgtScale[o]++;
-    fgtHurtBy(o, fgtDamage(o, dmg, fgtScale[o]));
+    // 大潮乱舞と蒼天百蹴は、途中で体力が尽きても、最後の1回まで続いてから倒れる
+    if (fgtHp[o] || fgtHits[i] == 0 || prj || fgtH[o] || (k != N_MSUP && k != N_HSUP && fgtSky[i] == 0)) fgtHurtBy(o, fgtDamage(o, dmg, fgtScale[o]));
     fgtCombo[o]++;
     if (fgtAct[o] == A_DIZZY) { fgtDzOn[o] = 0; fgtDzT[o] = 0; }
     a = 0;
@@ -2159,11 +2164,16 @@ void fgtUpdate(void)
         fgtOld[i] = fgtIn[i];
         cmdRecord(i);
         if (b) {
-            fgtBuf[i] = b; fgtBufT[i] = BUFFER;
+            fgtBuf[i] = b; fgtEarly[i] = b; fgtBufT[i] = BUFFER;
             // 跳んでいる間に完成したコマンドは、着地しても出ない
             fgtCmd[i] = (fgtAct[i] == A_JUMP || fgtAct[i] == A_PREJUMP) && fgtChar[i] != C_HANUL && fgtChar[i] != C_MISAKI && ((fgtChar[i] != C_KAI && fgtChar[i] != C_AKEBI && fgtChar[i] != C_BALDUR && fgtChar[i] != C_JIG && fgtChar[i] != C_GENSAI && fgtChar[i] != C_KAJI && fgtChar[i] != C_DOGAN) || fgtAct[i] == A_JUMP) ? ATK_NONE : cmdFind(i, b);
             if (fgtAct[i] == A_PREJUMP && IS_RISE(fgtCmd[i]) == 0 && !IS_HOLD(fgtCmd[i]) && !(fgtChar[i] == C_KAI && IS_HEEL(fgtCmd[i]))) fgtCmd[i] = ATK_NONE;
             if (fgtCmd[i] == N_XL || fgtCmd[i] == N_XH || fgtCmd[i] == N_FST || IS_WHEEL(fgtCmd[i])) fgtBufT[i] = MASH_BUFFER;
+        }
+        else if (fgtEarly[i]) { // 押した次のフレームだけ
+            if (fgtBufT[i] && fgtStop == 0) fgtBufT[i]--;
+            if (fgtCmd[i] == ATK_NONE) { a = cmdLate(i, fgtEarly[i]); if (a != ATK_NONE) { fgtCmd[i] = a; fgtBuf[i] = fgtEarly[i]; fgtBufT[i] = BUFFER; } }
+            fgtEarly[i] = 0;
         }
         else if (fgtBufT[i] && fgtStop == 0) fgtBufT[i]--;
         if (fgtChar[i] == C_DOGAN) { a = cmdKicked(i); if (a != ATK_NONE) { fgtCmd[i] = a; fgtBuf[i] = KEY_A; fgtBufT[i] = BUFFER; } }
@@ -2209,7 +2219,9 @@ void fgtUpdate(void)
         }
     }
     // 向きは、自由に動けるときだけ変える
-    if (fgtX[0] != fgtX[1]) {
+    fgtOver = 0;
+    if ((IS_BIRD(fgtAtk[0]) && fgtH[0] > 0) || (IS_BIRD(fgtAtk[1]) && fgtH[1] > 0)) { d = fgtX[0] - fgtX[1]; fgtOver = d > -OVER && d < OVER; }
+    if (fgtX[0] != fgtX[1] && fgtOver == 0) {
         a = fgtX[0] > fgtX[1];
         if (fgtAct[0] <= A_CROUCH) fgtLeft[0] = a;
         if (fgtAct[1] <= A_CROUCH) fgtLeft[1] = a ^ 1;

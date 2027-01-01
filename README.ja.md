@@ -6,7 +6,7 @@
 
 スーパーファミコン（SNES）用の、2ライン制の対戦格闘ゲームです。港町の波止場を舞台に、12人と、隠しキャラクター1人が戦います。C言語と [PVSnesLib](https://github.com/alekmaul/pvsneslib) で作っています。
 
-**[ブラウザで遊ぶ](https://uedayou.github.io/wild-wharf/)** | [プレイ動画を見る](https://youtu.be/gmNh-P71rY0)（YouTube）
+**[ブラウザで遊ぶ](https://uedayou.github.io/wild-wharf/)** | [プレイ動画を見る](https://youtu.be/qXk0cN0V_D4)（YouTube）
 
 - 勝ち抜き戦（ARCADE）と、1試合だけの対戦（FREE MATCH。CPU戦、CPU同士の観戦、2人対戦）
 - 難易度4段階、ボタンの割り当て、ハイスコアの保存

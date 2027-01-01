@@ -6,7 +6,7 @@ English | [日本語](README.ja.md)
 
 A two-lane versus fighting game for the Super Nintendo / Super Famicom. Twelve fighters, plus one hidden character, meet on the waterfront of a harbor town. It is written in C with [PVSnesLib](https://github.com/alekmaul/pvsneslib).
 
-**[Play it in your browser](https://uedayou.github.io/wild-wharf/)** | [Watch the gameplay video](https://youtu.be/gmNh-P71rY0) (YouTube)
+**[Play it in your browser](https://uedayou.github.io/wild-wharf/)** | [Watch the gameplay video](https://youtu.be/qXk0cN0V_D4) (YouTube)
 
 - ARCADE mode, and FREE MATCH for single matches: 1P vs CPU, CPU vs CPU, or 1P vs 2P
 - Four difficulty levels, button mapping, and saved high scores

@@ -70,6 +70,7 @@ void mchFinish(void) // 勝者を決める
         sndPlay(SFX_BELL);
     }
     if (mchWinner < 2) mchWins[mchWinner]++;
+    recRound();
 }
 
 

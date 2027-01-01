@@ -52,6 +52,7 @@ int main(void)
     setScreenOff();
     WaitForVBlank();
     sndInit(padsCurrent(0) & KEY_SELECT ? 1 + fgtChar[1] : 0); // 練習モードは、すぐに対戦が始まる
+    recOn = 0; recNew = 0; recDma = 0;
     vidInit();
     mchLimit = 60;
     mchInit();

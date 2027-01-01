@@ -224,7 +224,9 @@ void cpuDecide(u8 i, s16 d, u8 threat)
         return;
     }
     if (c < C_JIG && fgtHp[i] <= LOW_HP && d < (c == C_KAI ? 64 : c == C_DOGAN ? 120 : 90) && r < (c == C_DOGAN ? 70 : c == C_SOMA ? 35 : 60)) { // 超必殺技
-        if (c == C_HANUL) cpuMotion(cpuSky, KEY_A); else if (c == C_DOGAN) { if (FIRE_BREATH && d > 44 && (r & 1)) cpuMotion(cpuSky, KEY_X | KEY_A); else cpuCharge(1, KEY_X); } else cpuMotion(c == C_AKEBI ? cpuTide : cpuStorm, c == C_SOMA ? KEY_A : KEY_X);
+        if (c == C_HANUL) cpuMotion(cpuSky, KEY_A); else if (c == C_DOGAN) { if (FIRE_BREATH && d > 44 && (r & 1)) cpuMotion(cpuSky, KEY_X | KEY_A); else cpuCharge(1, KEY_X); }
+        else if (c == C_SOMA) { cpuPush(2, 0, 33); cpuPush(3, 0, 2); cpuPush(6, 0, 1); cpuPush(6, KEY_A, 2); cpuPush(5, 0, 6); } // ↓ を溜めてから
+        else cpuMotion(c == C_AKEBI ? cpuTide : cpuStorm, KEY_X);
         return;
     }
     if (fgtAct[o] == A_DIZZY && d >= 50) { cpuWalk(6, 10); return; } // ふらつく相手には近づく

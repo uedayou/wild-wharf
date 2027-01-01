@@ -1,6 +1,8 @@
 // 技表（題名の MOVE LIST）。1ページ目は基本の操作、2ページ目からは1人ずつ
 #include "game.h"
 
+#define VERSION "1.0.1" // 公開する版。公開のたびに上げる
+
 // 命令の文字: a〜i は、テンキーの1〜9の方向の矢印（a ↙、b ↓、c ↘、d ←、f →、g ↖、h ↑、i ↗）。ほかは、そのまま書く
 // 名前と命令が交互に並ぶ。0 で終わり。最後の1組は超必殺技（基本の操作だけは、ない）
 const char *const movBase[] = {"LP  LIGHT PUNCH", "B", "LK  LIGHT KICK", "Y", "HP  HEAVY PUNCH", "A", "HK  HEAVY KICK", "X",
@@ -10,7 +12,7 @@ const char *const movDogan[] = {"GANSAI TOSSHIN", "HOLD d,f+P", "JIBASHIRI", "ba
 const char *const movMisaki[] = {"AKARIDAMA", "bcf+P", "OAKARIDAMA", "bcf+HOLD P", "ORIDAMA", "AIR bcf+P", "MIKAZUKIHA", "bad+P", "HASHIRI HIRATE", "fcbad+K",
     "HANENAMI", "fbc+P", "TSURANENAMI", "bad+K", "AIR THROW", "AIR d/f+HP", "OSHIO RANBU", "bcfbcf+HP", 0};
 const char *const movAkebi[] = {"OGI TOBASHI", "bcf+P", "KAGARIBI", "bad+P", "YOIGAKE", "bcf+K", "YOWATARI", "HOLD b,h+P", "AIR THROW", "AIR d/f+HP", "HYAKUYA NO HONO", "badbad+HP", 0};
-const char *const movSoma[] = {"SUIGETSUSHO", "bad+P", "KAGEWATARI", "af+P", "NOBORIUZU", "fbc+P", "KOGETSUKYAKU", "bcf+K", "SOGETSU RANKYAKU", "bcfbcf+HK", 0};
+const char *const movSoma[] = {"SUIGETSUSHO", "bad+P", "KAGEWATARI", "af+P", "NOBORIUZU", "fbc+P", "KOGETSUKYAKU", "bcf+K", "SOGETSU RANKYAKU", "HOLD b,cf+HK", 0};
 const char *const movRaiga[] = {"SUNABASHIRI", "dabcf+P", "TENTSUKI HIZA", "fbc+K", "RAISOKYAKU", "af+K", "HYAKURAIKEN", "TAP P 4 TIMES", "OSUNAARASHI", "bcfbcf+HP", 0};
 const char *const movHanul[] = {"MIKAZUKI OTOSHI", "bad+K", "TENBAGERI", "HOLD b,h+K", "HAYABUSA OTOSHI", "AIR b+K", "SOTEN HYAKUSHU", "badabcf+HK", 0};
 const char *const movJig[] = {"KOMAMAWARI", "HOLD d,f+P", "HANEODORI", "bad+K", "TATSUMAKI STEP", "bcfi+K", "MATSURIJIME", "NEAR dabcfib+HP+HK", 0};
@@ -110,6 +112,7 @@ void movGo(void)
     hudText(20, 2, "MOVE LIST", WHITE);
     for (movRow = ROW0; movRow <= LAST; movRow++) movLine(movRow);
     hudText(2, 26, "< > PAGE", WHITE);
+    hudText(12, 26, "V" VERSION, WHITE);
     hudText(20, 26, "START EXIT", WHITE);
 }
 

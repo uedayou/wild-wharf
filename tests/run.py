@@ -18,7 +18,7 @@ def main():
     if not os.path.exists(rom): sys.exit(f"{rom} not found. Build the game first.")
     data = open(rom, "rb").read(); size = 8 << 20
     # An 8 MB ExLoROM image starts from its second half; both halves carry the same header
-    if len(data) != size or data[0x7FB0:0x8000] != data[0x407FB0:0x408000] or data[0x7FD5] != 0x32: sys.exit("The ROM is not a valid 8 MB ExLoROM image.")
+    if len(data) != size or data[0x7FB0:0x8000] != data[0x407FB0:0x408000] or data[0x7FD5] != 0x20: sys.exit("The ROM is not a valid 8 MB ExLoROM image.")
     if sum(data) & 0xFFFF != int.from_bytes(data[0x7FDE:0x7FE0], "little"): sys.exit("The ROM checksum is wrong.")
     with tempfile.TemporaryDirectory() as tmp:
         open(f"{tmp}/rear.sfc", "wb").write(data[size // 2:]); r = run(f"{HERE}/check_rom.py", f"{tmp}/rear.sfc", "--sym", sym)

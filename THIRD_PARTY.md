@@ -6,7 +6,7 @@ The ROM contains code from the two projects below. Keep this file with the ROM w
 
 Source: https://github.com/alekmaul/pvsneslib
 
-`game/exrom.py` patches five places in the sound driver after the ROM is built, so the copy in the ROM is a modified version.
+`game/exrom.py` patches the sound driver after the ROM is built, so the copy in the ROM is a modified version.
 
 The repository's `LICENSE` file:
 

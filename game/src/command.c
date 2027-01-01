@@ -4,11 +4,17 @@
 #define CMD_WIN 20      // 最初の方向を離してからボタンまで（必殺技）
 #define CMD_SUPER 40    // 同（超必殺技）
 #define CHARGE 61       // 溜めに必要な長さ
+#define CHARGE_W 46     // 岩砕突進と天馬蹴りの弱
+#define CHARGE_P 40     // 棹突き（弱、強）
+#define CHARGE_PH 60
+#define CHARGE_S 30     // 雀打ち（弱、強）
+#define CHARGE_SH 45
 #define CHARGE_L 25     // ジグの溜め（弱、強）
 #define CHARGE_H 50
 #define CHARGE_B 51     // ゲンサイの後ろの溜め（碁石打ちの強だけは CHARGE）
 #define CHARGE_D 31     // 夜渡りの下の溜め
 #define CHARGE_V 46     // 谷流しの下の溜め
+#define CHARGE_M 31     // 双月乱脚の下の溜め（↓だけ）
 #define CHARGE_WIN 12   // 溜めを離してからボタンまで
 #define BACK_WIN 15     // バックステップ: 1回目の ← を押してから2回目まで
 #define MASH 4          // 連打の技: この回数、この間隔以内で押す
@@ -77,7 +83,7 @@ void cmdRecord(u8 i) // 毎フレーム、ヒットストップ中も呼ぶ
 {
     u16 b = fgtIn[i];
     u8 d = 5, p, left = fgtLeft[i];
-    if (fgtX[i] != fgtX[i ^ 1]) left = fgtX[i] > fgtX[i ^ 1]; // 跳び越した後は、振り向く前から、相手のいる側を前とする
+    if (fgtOver == 0 && fgtX[i] != fgtX[i ^ 1]) left = fgtX[i] > fgtX[i ^ 1]; // 跳び越した後は、振り向く前から、相手のいる側を前とする
     if (b & KEY_DOWN) d = 2;
     else if (b & KEY_UP) d = 8;
     if (b & (left ? KEY_LEFT : KEY_RIGHT)) d++;
@@ -140,6 +146,27 @@ u8 cmdBack(u8 i) // 「← 離す ←」が入ったばかりか
 }
 
 u8 cmdMashing(u8 i) { return cmdMash[i] == MASH && cmdClock - cmdMashT[i] <= MASH_WIN; } // 連打が続いているか
+
+u8 cmdMoon(u8 i) // ↓ だけを溜めて → （途中の ↘ は、なくてもよい）。↙ と ↘ では溜まらないので、履歴の長さで調べる
+{
+    u8 p = cmdPos[i], base = i << 4;
+    u16 end;
+    if (cmdDir[base + p] == 5) p = (p - 1) & 15; // 出せない間に、方向を離していた
+    if (cmdDir[base + p] != 6) return 0;
+    end = cmdTime[base + p];
+    p = (p - 1) & 15;
+    if (cmdDir[base + p] == 3) { end = cmdTime[base + p]; p = (p - 1) & 15; }
+    return cmdDir[base + p] == 2 && (s16)(NOW(i) - end) < CHARGE_WIN && end - cmdTime[base + p] >= CHARGE_M;
+}
+
+u8 cmdRising(u8 i) // ↑ か ↗ で終わる必殺技の方向を入れ終えて、ボタンを待っているところか（ライン攻撃を迎え撃つとき、先に入れた ↑ が転がりに化けないように）
+{
+    u8 c = fgtChar[i];
+    if (c == C_HANUL) return cmdDeep[i] >= CHARGE_W && cmdClock - cmdRose[i] < CHARGE_WIN;
+    if (c == C_AKEBI) return cmdDeep[i] >= CHARGE_D && cmdClock - cmdRose[i] < CHARGE_WIN;
+    if (c == C_JIG) { u8 p = (i << 4) + cmdPos[i]; return cmdDir[p] == 9 && cmdClock - cmdTime[p] < CHARGE_WIN && cmdSeq(i, cmdFire, 2, CMD_WIN); }
+    return 0;
+}
 
 u8 cmdPick(u8 i, u16 b) // cmdNow を見て、技を決める
 {
@@ -207,7 +234,7 @@ u8 cmdPick(u8 i, u16 b) // cmdNow を見て、技を決める
         if (b & (KEY_Y | KEY_X)) return ATK_NONE; // 必殺技は、すべてキック
         t = cmdNow;
         if (fgtAct[i] == A_JUMP) return t <= 3 ? (b == KEY_A ? N_YH : N_YL) : ATK_NONE;
-        if (t >= 7) return NOW(i) - cmdRose[i] < CHARGE_WIN && cmdDeep[i] >= CHARGE ? (b == KEY_A ? N_OH : N_OL) : ATK_NONE;
+        if (t >= 7) return NOW(i) - cmdRose[i] < CHARGE_WIN && cmdDeep[i] >= (b == KEY_A ? CHARGE : CHARGE_W) ? (b == KEY_A ? N_OH : N_OL) : ATK_NONE;
         if (b == KEY_A && t == 6 && fgtHp[i] <= LOW_HP && cmdSeq(i, cmdSky, 4, CMD_SUPER)) return N_HSUP;
         if (t != 6 && t != 3 && cmdSeq(i, cmdSlam, 2, CMD_WIN)) return b == KEY_A ? N_MH : N_ML;
         return ATK_NONE;
@@ -258,9 +285,9 @@ u8 cmdPick(u8 i, u16 b) // cmdNow を見て、技を決める
             if (cmdClock - cmdMashT[i] > MASH_WIN) cmdMash[i] = 0;
             if (cmdMash[i] < MASH) cmdMash[i]++;
             cmdMashT[i] = cmdClock;
-            if (cmdLong[i] >= CHARGE && NOW(i) - cmdFree[i] < CHARGE_WIN) {
-                if (t == 9) return b == KEY_X ? N_SRH : N_SRL;
-                if (t == 6 || t == 3) return b == KEY_X ? N_THH : N_THL;
+            if (NOW(i) - cmdFree[i] < CHARGE_WIN) {
+                if (t == 9 && cmdLong[i] >= (b == KEY_X ? CHARGE_SH : CHARGE_S)) return b == KEY_X ? N_SRH : N_SRL;
+                if ((t == 6 || t == 3) && cmdLong[i] >= (b == KEY_X ? CHARGE_PH : CHARGE_P)) return b == KEY_X ? N_THH : N_THL;
             }
             if (cmdMash[i] == MASH) return b == KEY_X ? N_WTH : N_WTL;
         } else if (t != 6 && t != 3 && cmdSeq(i, cmdSlam, 2, CMD_WIN)) return b == KEY_A ? N_WBH : N_WBL;
@@ -283,7 +310,7 @@ u8 cmdPick(u8 i, u16 b) // cmdNow を見て、技を決める
             if (t == 6 || t == 3) { if (cmdSeq(i, cmdDash, 2, CMD_WIN)) return b == KEY_X ? N_VH : N_VL; }
             else if (prjOn[i] == 0 && cmdSeq(i, cmdSlam, 2, CMD_WIN)) return b == KEY_X ? N_CH : N_CL;
         } else {
-            if (b == KEY_A && fgtHp[i] <= LOW_HP && cmdSeq(i, cmdStorm, 4, CMD_SUPER)) return N_SSUP;
+            if (b == KEY_A && cmdNow == 6 && fgtHp[i] <= LOW_HP && cmdMoon(i)) return N_SSUP;
             if (cmdSeq(i, cmdFire, 2, CMD_WIN)) return b == KEY_A ? N_ZH : N_ZL;
         }
         return ATK_NONE;
@@ -301,7 +328,8 @@ u8 cmdPick(u8 i, u16 b) // cmdNow を見て、技を決める
     }
     if (b & (KEY_Y | KEY_X)) {
         if (cmdNow >= 7) return b == KEY_X && cmdSeq(i, cmdBomb, 3, CMD_SUPER) ? N_BOM : ATK_NONE;
-        t = cmdLong[i] < CHARGE ? NEVER : NOW(i) - cmdFree[i];
+        t = cmdLong[i] < CHARGE_W ? NEVER : NOW(i) - cmdFree[i];
+        if (b == KEY_X && cmdLong[i] < CHARGE) t = NEVER;
         if (b == KEY_X && fgtHp[i] <= LOW_HP && t < CMD_SUPER && cmdSeq(i, cmdRush, 3, CMD_SUPER)) return N_DSUP;
         if (t < CHARGE_WIN && (cmdNow == 6 || cmdNow == 3)) return b == KEY_X ? N_RH : N_RL;
     } else if (cmdSeq(i, cmdSlam, 2, CMD_WIN)) return b == KEY_A ? N_GH : N_GL;
@@ -320,4 +348,14 @@ u8 cmdFind(u8 i, u16 b) // b = 今押したボタン。出る技の番号か ATK
     if (cmdOld == 0) return k;
     cmdNow = 5; cmdMash[i] = m; cmdMashT[i] = u; // しゃがみ技の ↓ などを使っていたら、離したままで決め直す
     return cmdPick(i, b);
+}
+
+u8 cmdLate(u8 i, u16 b) // b = 1フレーム前に押したボタン。最後の方向がいま入って溜め技になるなら、同時に押したとみなす
+{
+    u8 k, p = (i << 4) + cmdPos[i], m = cmdMash[i];
+    u16 u = cmdMashT[i];
+    if (cmdTime[p] != cmdClock || cmdDir[p] == 5) return ATK_NONE;
+    k = cmdFind(i, b);
+    cmdMash[i] = m; cmdMashT[i] = u; // 連打には、2回数えない
+    return IS_CHARGE(k) ? k : ATK_NONE;
 }

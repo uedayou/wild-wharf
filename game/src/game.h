@@ -124,6 +124,7 @@ extern const u8 atkKind[256];
 #define IS_BURST(k) (atkKind[k] & 2)
 #define IS_SUPER(k) (atkKind[k] & 4)
 #define IS_RISE(k) (atkKind[k] & 8)
+#define IS_CHARGE(k) ((k) == N_RL || (k) == N_RH || (k) == N_DSUP || (k) == N_OL || (k) == N_OH || (k) == N_SPL || (k) == N_SPH || ((k) >= N_STL && (k) <= N_ESUP) || (k) == N_THL || (k) == N_THH || (k) == N_SRL || (k) == N_SRH || (k) == N_BSUP || (k) == N_SSUP || (k) == N_MSB) // 溜め技。毎フレームは使わない
 #define IS_PARTS(k) (atkKind[k] & 16)
 #define IS_LAUNCH(k) (atkKind[k] & 32)
 #define IS_MIDBALL(k) (atkKind[k] & 64)
@@ -192,7 +193,7 @@ extern u8 cmdLift[2];
 extern u8 fgtChg[2];    // 灯り玉を溜めている長さ
 extern s16 prjH[2];     // 降り玉の高さ（1ドット = 16）
 extern s16 prjX[2];     // 1ドット = 16
-extern u16 fgtBuf[2]; extern u8 fgtBufT[2], fgtCmd[2]; // 覚えているボタンとコマンド
+extern u16 fgtBuf[2]; extern u8 fgtOver, fgtBufT[2], fgtCmd[2]; // 覚えているボタンとコマンド
 void fgtInit(void);
 void fgtUpdate(void);
 
@@ -200,6 +201,8 @@ void fgtUpdate(void);
 void cmdForget(u8 i);
 void cmdRecord(u8 i);
 u8 cmdFind(u8 i, u16 b);
+u8 cmdLate(u8 i, u16 b);
+u8 cmdRising(u8 i);
 u8 cmdBack(u8 i);        // ← ← が入った
 extern u16 cmdClock, cmdFrom[2];
 
@@ -217,12 +220,21 @@ extern u8 optPad[12];
 extern u8 mainCheat;
 void optSet(u8 *p, u8 old);      // ボタンの割り当てを、保存した値にする
 // 得点とハイスコア（score.c）
-extern u8 scoOn, scoNext;
+extern u8 scoOn, scoNext, scoCont;
 extern s16 scoHp;
 extern u16 scoPend;
 void scoLoad(void);
 void scoStore(void);
+extern u8 recOn, recNew, recDma, recFace, recK, recN, recWin[], recLose[], scrOrder[], scrFoes;
+void recReset(void);
+void recRound(void);
+void recStart(void);
+void recStop(void);
+void recSend(void);
+void recDraw(void);
+void recUpdate(u16 t, u16 last);
 void scoReset(void);
+void scoFlush(void);
 void scoHud(u8 hi);
 void scoStep(void);
 void scoBonus(u8 t);

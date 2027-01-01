@@ -44,7 +44,7 @@ u8 vidDawn, vidDawnHave;    // V_SCENE の空の色。0 = 夜 〜 15 = 夕焼け
 u8 vidShake;                // 画面を揺らす残り
 s16 vidSlide[2], vidLogo;   // 顔を外へずらす量、BG3を上へずらす量
 s16 vidLogoHave;            // スプライトに書いた量
-u8 vidTitle;                // 題名のロゴを出している
+u8 vidTitle;                // 題名のロゴを出している（1）、エンディングの成績を流している（2。record.c）
 extern char title_til[], title_pal[];
 u16 vidRowBuf[32];
 
@@ -183,7 +183,7 @@ void vidSun(u8 i, s16 x, s16 y) // 日輪落とし。頭の前の上から、体
 void vidSheet(u8 i, u8 n) // 小物の組を替える（ミカドとアケビ）。1フレームに1枚ずつ、弧の振り始めの側から
 {
     if (fxSheet[i] == n || poleOk == 0) return;
-    fxSheet[i] = n; fxLeft[i] = n ? 8 : fgtChar[i] == C_AKEBI ? 6 : fgtChar[i] == C_KAI ? 8 : 4;
+    fxSheet[i] = n; fxLeft[i] = n ? 8 : fgtChar[i] == C_AKEBI ? 7 : fgtChar[i] == C_KAI ? 8 : 4;
 }
 
 void vidStick(u8 i, s16 x, s16 y, u8 a) // 中心が (x, y)、向きが a の棹。色は体と同じ
@@ -830,7 +830,7 @@ void vidTitleOn(void) // 画面を消している間に呼ぶ
 
 void vidTitleOff(void)
 {
-    if (vidTitle == 0) return;
+    if (vidTitle != 1) return;
     vidTitle = 0; vidAuraHave = 255; fxHave[0] = 255; fxHave[1] = 255;
 }
 
@@ -859,7 +859,7 @@ void vidDraw(void)
     if (vidSkip) { vidSkip = 0; vidHold = blkOn; return; } // 相打ちは2人分の計算が重い。直後は両者が止まるので、次のフレームに描く
     x[0] = fgtX[0] >> 4; x[1] = fgtX[1] >> 4;
     vidPos = 0; vidHi = 0;
-    if (vidTitle) vidTitleDraw();
+    if (vidTitle) { if (vidTitle == 1) vidTitleDraw(); else recDraw(); } // 対戦中に通る判定を増やさない（処理落ちの余裕がない）
     if (vidMode == V_MAP) { vidSpr(scrMarkX - 16, scrMarkY - 17, (vidFrames & 8) ? T_HIT : T_HIT + 4, ATTR(3, 6), 1); goto rest; }
     if (vidMode == V_SELECT && scrFree == 0) { // 1人目だけ。カメラは scr が動かす
         x[0] -= vidCam;
@@ -899,6 +899,8 @@ void vidDraw(void)
     if (vidBox == 0 && arcOn == 0 && (prjOn[0] == 0 || !IS_WAVE(prjAtk[0])) && (prjOn[1] == 0 || !IS_WAVE(prjAtk[1]))) { vidAuraDraw(0, x); vidAuraDraw(1, x); }
     if (vidBox == 0) for (i = 0; i < 2; i++) {
         if (fgtPose[i] == P_DOWN && fgtH[i] == 0) { // 倒れている間は、体の幅に広げて、下に薄くのぞかせる
+            // 1本の走査線に出せる枚数（8ドット幅で34枚）を超えると、手前の絵（烈風陣の柱、カジの棹）から欠ける。相手が必殺技を出している間と、カジがいるときは、影をやめて8枚空ける
+            if ((fgtAct[i ^ 1] == A_ATTACK && IS_SPECIAL(fgtAtk[i ^ 1])) || fgtChar[0] == C_KAJI || fgtChar[1] == C_KAJI) continue;
             f = FOOT_FRONT - 11 - fgtDepth[i];
             vidSpr(x[i] - 40, f, T_SHADOW, ATTR(2, 2), 0); vidSpr(x[i] - 24, f, T_SHADOW, ATTR(2, 2) | FLIP, 0);
             vidSpr(x[i] + 8, f, T_SHADOW, ATTR(2, 2), 0); vidSpr(x[i] + 24, f, T_SHADOW, ATTR(2, 2) | FLIP, 0);
@@ -951,7 +953,7 @@ void vidSync(void)
         vidAuraHave = 255;
         return;
     }
-    if (vidBox == 0 && vidTitle == 0 && vidAura != vidAuraHave) { vidAuraHave = vidAura; dmaCopyCGram((u8 *)(chrAura + ((u16)vidAura << 4)), 240, 32); }
+    if (vidAura != vidAuraHave && vidBox == 0 && vidTitle != 1) { vidAuraHave = vidAura; dmaCopyCGram((u8 *)(chrAura + ((u16)vidAura << 4)), 240, 32); }
     if (hudIn != hudOut) vidSendCells();
     // 体力が少ない方の棒を赤く点滅させる（パレット0と1の、残りの色）
     n = 0;
@@ -967,7 +969,7 @@ void vidSync(void)
     }
     // コマの転送は1フレームに1人分だけ。両方変わったら、前に送っていない方を先に
     if (vidHold) return;
-    if (vidWant[0] == vidHave[0] && vidWant[1] == vidHave[1]) { if (vidTitle) return; if (poleOk == 0 || fxLeft[0] || fxLeft[1] || fxHave[0] != fgtChar[0] || fxHave[1] != fgtChar[1]) vidFxSend(); return; } // 小物の入れ替えは、人が替わった直後だけ。コマを先に送る
+    if (vidWant[0] == vidHave[0] && vidWant[1] == vidHave[1]) { if (vidTitle) { if (vidTitle == 1) return; if (recNew) { vidReadLine(); if (vidLine >= 225 && vidLine <= 246) recSend(); return; } } if (poleOk == 0 || fxLeft[0] || fxLeft[1] || fxHave[0] != fgtChar[0] || fxHave[1] != fgtChar[1]) vidFxSend(); return; } // 小物の入れ替えは、人が替わった直後だけ。コマを先に送る
     i = vidLast ^ 1;
     if (vidWant[i] == vidHave[i]) i ^= 1;
     if (vidWant[i] != vidHave[i]) {
@@ -978,6 +980,7 @@ void vidSync(void)
         vidPose = vidWant[i];
         vidDest = i ? 0x80 : 0;
         vidSendPose();
+        *(vuint8 *)0x420C = recDma; // 転送で止まったので、入れ直す
         vidHave[i] = vidPose; if (blkOn) blkHave[i] = blkWant[i];
         if (vidPalHave[i] != (i && fgtChar[0] == fgtChar[1] ? fgtChar[1] | 128 : fgtChar[i])) vidSendPal(i); // 人が替わったら、色もいっしょに
         if (vidLine < 225) vidLine += 262; // 表示が始まってしまった
