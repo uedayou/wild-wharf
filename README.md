@@ -1,5 +1,7 @@
 # WILD WHARF: FISTS AT DAWN
 
+[![WILD WHARF: FISTS AT DAWN. The title logo over a harbor at dusk, with the twelve fighters below](web/assets/og.jpg)](https://uedayou.github.io/wild-wharf/)
+
 [![Build and test](../../actions/workflows/test.yml/badge.svg)](../../actions/workflows/test.yml)
 
 English | [日本語](README.ja.md)
@@ -8,9 +10,32 @@ A two-lane versus fighting game for the Super Nintendo / Super Famicom. Twelve f
 
 **[Play it in your browser](https://uedayou.github.io/wild-wharf/)** | [Watch the gameplay video](https://youtu.be/qXk0cN0V_D4) (YouTube)
 
+![Super moves by Kai, Dogan, Raiga, Akebi, and Kaji](web/assets/moves.gif)
+
 - ARCADE mode, and FREE MATCH for single matches: 1P vs CPU, CPU vs CPU, or 1P vs 2P
 - Four difficulty levels, button mapping, and saved high scores
 - An in-game move list for every fighter (MOVES on the title screen)
+
+## Fighters
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="16%"><img src="web/assets/kai.png" width="96" alt=""><br><b>KAI</b><br><sub>Wind of the docks</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/dogan.png" width="96" alt=""><br><b>DOGAN</b><br><sub>Breaker of stone</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/misaki.png" width="96" alt=""><br><b>MISAKI</b><br><sub>Spark of the harbor</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/akebi.png" width="96" alt=""><br><b>AKEBI</b><br><sub>Flame in the dusk</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/soma.png" width="96" alt=""><br><b>SOMA</b><br><sub>Moon on still water</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/raiga.png" width="96" alt=""><br><b>RAIGA</b><br><sub>Thunder of the ring</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="16%"><img src="web/assets/hanul.png" width="96" alt=""><br><b>HANUL</b><br><sub>Kick of the high peak</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/jig.png" width="96" alt=""><br><b>JIG</b><br><sub>Beat of the night street</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/gensai.png" width="96" alt=""><br><b>GENSAI</b><br><sub>Master of the tea house</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/kaji.png" width="96" alt=""><br><b>KAJI</b><br><sub>Keeper of the last ferry</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/baldur.png" width="96" alt=""><br><b>BALDUR</b><br><sub>Lord of the frozen castle</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/mikado.png" width="96" alt=""><br><b>MIKADO</b><br><sub>Master of the harbor</sub></td>
+  </tr>
+</table>
 
 ## How to play
 

@@ -1,5 +1,7 @@
 # WILD WHARF: FISTS AT DAWN
 
+[![WILD WHARF: FISTS AT DAWN の題字と夕暮れの港、12人の登場人物](web/assets/og.jpg)](https://uedayou.github.io/wild-wharf/)
+
 [![Build and test](../../actions/workflows/test.yml/badge.svg)](../../actions/workflows/test.yml)
 
 [English](README.md) | 日本語
@@ -8,9 +10,32 @@
 
 **[ブラウザで遊ぶ](https://uedayou.github.io/wild-wharf/)** | [プレイ動画を見る](https://youtu.be/qXk0cN0V_D4)（YouTube）
 
+![カイ、ドウガン、ライガ、アケビ、カジの超必殺技](web/assets/moves.gif)
+
 - 勝ち抜き戦（ARCADE）と、1試合だけの対戦（FREE MATCH。CPU戦、CPU同士の観戦、2人対戦）
 - 難易度4段階、ボタンの割り当て、ハイスコアの保存
 - 全員分の技表（題名の MOVES）
+
+## 登場人物
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="16%"><img src="web/assets/kai.png" width="96" alt=""><br><b>KAI</b><br><sub>波止場の風</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/dogan.png" width="96" alt=""><br><b>DOGAN</b><br><sub>石を砕く男</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/misaki.png" width="96" alt=""><br><b>MISAKI</b><br><sub>港の火花</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/akebi.png" width="96" alt=""><br><b>AKEBI</b><br><sub>夕闇の炎</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/soma.png" width="96" alt=""><br><b>SOMA</b><br><sub>静かな水面の月</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/raiga.png" width="96" alt=""><br><b>RAIGA</b><br><sub>リングの雷</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="16%"><img src="web/assets/hanul.png" width="96" alt=""><br><b>HANUL</b><br><sub>高嶺の蹴り</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/jig.png" width="96" alt=""><br><b>JIG</b><br><sub>夜の街のビート</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/gensai.png" width="96" alt=""><br><b>GENSAI</b><br><sub>茶屋の主</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/kaji.png" width="96" alt=""><br><b>KAJI</b><br><sub>最後の渡し守</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/baldur.png" width="96" alt=""><br><b>BALDUR</b><br><sub>凍てつく城の主</sub></td>
+    <td align="center" valign="top" width="16%"><img src="web/assets/mikado.png" width="96" alt=""><br><b>MIKADO</b><br><sub>港の支配者</sub></td>
+  </tr>
+</table>
 
 ## 遊び方
 
