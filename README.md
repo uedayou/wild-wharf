@@ -103,7 +103,7 @@ This is a technology evaluation project: it was made to explore what generative 
 - The **code, music, and text** were developed and written with the assistance of generative AI.
 - Most of the **art**, including the fighters, backgrounds, and title logo, was generated with an image model (FLUX.3 Image Klein).
 - The **character voices** are synthetic, made with a text-to-speech model (Irodori-TTS). They are not imitations of real people.
-- This game was made with retro fighting games of the 1980s and 1990s as a reference. The characters, names, art, music, and voices were made for this game, which is not affiliated with any existing series or its owners.
+- This game is inspired by many fighting games of the past, especially those of the 1980s and 1990s, and the fighters and their moves show that influence. The names, art, music, and voices were made for this game, which is not affiliated with any existing series or its owners.
 
 ## License
 
